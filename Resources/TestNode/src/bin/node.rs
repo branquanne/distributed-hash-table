@@ -395,7 +395,10 @@ mod node {
                     self.last_pdu = Some(pdu.into());
                     self.goto(Q8, "NET_JOIN_RESPONSE");
                 }
-                pdu => panic!("Q7: expected NET_JOIN_RESPONSE, got {:?} from predecessor", pdu),
+                pdu => panic!(
+                    "Q7: expected NET_JOIN_RESPONSE, got {:?} from predecessor",
+                    pdu
+                ),
             }
         }
 
@@ -447,7 +450,10 @@ mod node {
                     }
                 }
                 if self.link(to_successor).closed {
-                    panic!("{} closed the connection before NET_NEW_RANGE_RESPONSE", target);
+                    panic!(
+                        "{} closed the connection before NET_NEW_RANGE_RESPONSE",
+                        target
+                    );
                 }
                 self.read_all(POLL_INTERVAL);
             }
@@ -472,11 +478,17 @@ mod node {
                 join.max_span = max - min;
                 join.max_address = u32::from(*me.ip());
                 join.max_port = me.port();
-                println!("    Entry point: MAX_* set to myself (span {})", join.max_span);
+                println!(
+                    "    Entry point: MAX_* set to myself (span {})",
+                    join.max_span
+                );
                 self.last_pdu = Some(join.into());
                 self.goto(Q14, "node ≠ max_node");
             } else if join.get_max_socket_addr() == SocketAddr::V4(me) {
-                println!("    I am the node with the largest span ({})", join.max_span);
+                println!(
+                    "    I am the node with the largest span ({})",
+                    join.max_span
+                );
                 self.last_pdu = Some(join.into());
                 self.goto(Q13, "node = max_node");
             } else {
@@ -736,7 +748,11 @@ mod node {
                 "    VAL_REMOVE {} ({}): {}",
                 pdu.ssn,
                 src,
-                if self.values.len() < before { "removed" } else { "not stored" }
+                if self.values.len() < before {
+                    "removed"
+                } else {
+                    "not stored"
+                }
             );
         }
 
@@ -771,7 +787,10 @@ mod node {
                     what, src, self.hash_range
                 );
             }
-            println!("    {} ({}): not in my range, forwarded to successor", what, src);
+            println!(
+                "    {} ({}): not in my range, forwarded to successor",
+                what, src
+            );
             self.link(true).send(pdu);
         }
     }
@@ -811,8 +830,14 @@ mod node {
 
         fn has_queued(&self) -> bool {
             self.udp_wrapper.has_queued()
-                || self.successor.as_ref().map_or(false, |l| l.wrapper.has_queued())
-                || self.predecessor.as_ref().map_or(false, |l| l.wrapper.has_queued())
+                || self
+                    .successor
+                    .as_ref()
+                    .map_or(false, |l| l.wrapper.has_queued())
+                || self
+                    .predecessor
+                    .as_ref()
+                    .map_or(false, |l| l.wrapper.has_queued())
         }
 
         fn await_udp(&mut self) -> (PDU, SocketAddr) {
@@ -833,7 +858,11 @@ mod node {
                 if link.closed {
                     panic!(
                         "{} closed the connection while I was waiting for a PDU",
-                        if successor { "Successor" } else { "Predecessor" }
+                        if successor {
+                            "Successor"
+                        } else {
+                            "Predecessor"
+                        }
                     );
                 }
                 self.read_all(POLL_INTERVAL);
@@ -906,7 +935,10 @@ mod node {
         fn close_link(&mut self, link: Option<Link>, name: &str) {
             if let Some(mut link) = link {
                 if link.wrapper.has_queued() {
-                    println!("    Warning: closing {} connection with unhandled PDUs", name);
+                    println!(
+                        "    Warning: closing {} connection with unhandled PDUs",
+                        name
+                    );
                 }
                 let _ = self.poll.registry().deregister(&mut link.stream);
                 let _ = link.stream.shutdown(Shutdown::Both);
@@ -922,7 +954,11 @@ mod node {
             link.unwrap_or_else(|| {
                 panic!(
                     "No {} connection",
-                    if successor { "successor" } else { "predecessor" }
+                    if successor {
+                        "successor"
+                    } else {
+                        "predecessor"
+                    }
                 )
             })
         }
@@ -931,7 +967,11 @@ mod node {
             println!(
                 "    -> {:?} to {}",
                 pdu,
-                if successor { "successor" } else { "predecessor" }
+                if successor {
+                    "successor"
+                } else {
+                    "predecessor"
+                }
             );
             self.link(successor).send(pdu);
         }
@@ -942,7 +982,10 @@ mod node {
         }
 
         fn send_alive(&mut self) {
-            if self.last_alive.map_or(true, |t| t.elapsed() >= ALIVE_INTERVAL) {
+            if self
+                .last_alive
+                .map_or(true, |t| t.elapsed() >= ALIVE_INTERVAL)
+            {
                 self.last_alive = Some(Instant::now());
                 self.send_udp(NetAlivePdu::new().into(), self.tracker_addr);
                 println!(
@@ -991,7 +1034,11 @@ mod node {
             println!(
                 "    -> {} x ValInsert to {} (entries for range ({}, {})), {} entries left",
                 count,
-                if to_successor { "successor" } else { "predecessor" },
+                if to_successor {
+                    "successor"
+                } else {
+                    "predecessor"
+                },
                 range_start,
                 range_end,
                 self.values.len()

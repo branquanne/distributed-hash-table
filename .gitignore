@@ -1,1 +1,18 @@
-Resources/TestNode/target/
+# Rust build output (any crate)                                                                                                              │
+│ target/                                                                                                                                      │
+│                                                                                                                                              │
+│ # C build output                                                                                                                             │
+│ *.o                                                                                                                                          │
+│ *.a                                                                                                                                          │
+│ *.so                                                                                                                                         │
+│ *.dylib                                                                                                                                      │
+│ *.dSYM/                                                                                                                                      │
+│ Resources/Hashtable/table_mwe                                                                                                                │
+│ # add the compiled node binary here once its name is known, e.g. src/node/node                                                               │
+│                                                                                                                                              │
+│ # OS / editor                                                                                                                                │
+│ .DS_Store                                                                                                                                    │
+│ .vscode/                                                                                                                                     │
+│ .idea/                                                                                                                                       │
+│ *.swp                                                                                                                                        │
+│ *~
